@@ -111,3 +111,56 @@ export const uploadDriverDocuments = async (req, res) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
+// @desc    Update driver profile
+// @route   PUT /api/driver/update
+// @access  Private
+export const updateDriverProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user || user.role !== 'driver') {
+      return res.status(404).json({ message: 'Driver profile not found' });
+    }
+
+    // If driverProfile doesn't exist yet, create it
+    if (!user.driverProfile) {
+      user.driverProfile = {};
+    }
+
+    const updatableFields = [
+      'carMake',
+      'carModel',
+      'carYear',
+      'licensePlate',
+      'availableSeats',
+      'bio',
+      'experience',
+      'preferredRoutes',
+    ];
+
+    updatableFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        user.driverProfile[field] = req.body[field];
+      }
+    });
+
+    // Optionally allow updating photos
+    if (req.files?.profilePhoto?.[0]) {
+      user.driverProfile.profilePhoto = req.files.profilePhoto[0].path;
+    }
+    if (req.files?.driverLicenseImage?.[0]) {
+      user.driverProfile.driverLicenseImage =
+        req.files.driverLicenseImage[0].path;
+    }
+
+    await user.save();
+
+    res.status(200).json({
+      message: 'Driver profile updated successfully',
+      driverProfile: user.driverProfile,
+    });
+  } catch (err) {
+    console.error('Update driver profile error:', err);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};

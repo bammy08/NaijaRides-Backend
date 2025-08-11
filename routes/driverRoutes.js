@@ -5,6 +5,7 @@ import upload from '../middleware/uploadMiddleware.js';
 import {
   becomeDriver,
   getDriverProfile,
+  updateDriverProfile,
   uploadDriverDocuments,
 } from '../controller/driverController.js';
 
@@ -36,6 +37,16 @@ router.post(
     { name: 'driverLicenseImage', maxCount: 1 },
   ]),
   uploadDriverDocuments
+);
+
+router.put(
+  '/update',
+  protect,
+  upload.fields([
+    { name: 'profilePhoto', maxCount: 1 },
+    { name: 'driverLicenseImage', maxCount: 1 },
+  ]),
+  updateDriverProfile
 );
 
 export default router;

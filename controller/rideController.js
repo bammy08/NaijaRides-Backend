@@ -101,3 +101,46 @@ export const completeRide = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+// DRIVER: Update ride details
+export const updateRide = async (req, res) => {
+  try {
+    const ride = await Ride.findById(req.params.rideId);
+
+    if (!ride) {
+      return res.status(404).json({ message: 'Ride not found' });
+    }
+
+    // Only the ride owner can update
+    if (!ride.driver.equals(req.user._id)) {
+      return res.status(403).json({ message: 'Unauthorized: not your ride' });
+    }
+
+    // Update allowed fields
+    const allowedUpdates = [
+      'fromCity',
+      'toCity',
+      'pickupPoint',
+      'dropoffPoint',
+      'departureTime',
+      'availableSeats',
+      'pricePerSeat',
+      'distance',
+    ];
+
+    allowedUpdates.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        ride[field] = req.body[field];
+      }
+    });
+
+    const updatedRide = await ride.save();
+
+    res.json({
+      message: 'Ride updated successfully',
+      ride: updatedRide,
+    });
+  } catch (err) {
+    console.error('Update ride error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};

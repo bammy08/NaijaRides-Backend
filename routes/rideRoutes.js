@@ -5,6 +5,7 @@ import {
   getMyRides,
   cancelRide,
   completeRide,
+  updateRide,
 } from '../controller/rideController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { protectAdmin } from '../middleware/adminAuth.js';
@@ -25,5 +26,6 @@ router.patch('/cancel/:rideId', protect, cancelRide);
 
 // Driver: Mark as completed
 router.patch('/complete/:rideId', protect, completeRide);
+router.put('/:rideId', protect, updateRide);
 
 export default router;
